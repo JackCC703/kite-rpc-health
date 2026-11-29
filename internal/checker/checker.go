@@ -33,10 +33,7 @@ type rpcResponse struct {
 	JSONRPC string          `json:"jsonrpc"`
 	ID      json.RawMessage `json:"id"`
 	Result  json.RawMessage `json:"result"`
-	Error   *struct {
-		Code    int    `json:"code"`
-		Message string `json:"message"`
-	} `json:"error"`
+	Error   json.RawMessage `json:"error"`
 }
 
 func (c *Client) request(ctx context.Context, endpoint, method string, params []any) (json.RawMessage, error) {
@@ -72,8 +69,19 @@ func (c *Client) request(ctx context.Context, endpoint, method string, params []
 	if string(parsed.ID) != "1" {
 		return nil, fmt.Errorf("%s mismatched response ID", method)
 	}
-	if parsed.Error != nil {
-		return nil, fmt.Errorf("%s RPC error %d: %s", method, parsed.Error.Code, parsed.Error.Message)
+	// JSON-RPC responses must contain exactly one of result or error.
+	if len(parsed.Error) != 0 {
+		if len(parsed.Result) != 0 {
+			return nil, fmt.Errorf("%s invalid JSON-RPC response: both result and error", method)
+		}
+		var rpcErr struct {
+			Code    *int    `json:"code"`
+			Message *string `json:"message"`
+		}
+		if err := json.Unmarshal(parsed.Error, &rpcErr); err != nil || rpcErr.Code == nil || rpcErr.Message == nil {
+			return nil, fmt.Errorf("%s invalid JSON-RPC error object", method)
+		}
+		return nil, fmt.Errorf("%s RPC error %d: %s", method, *rpcErr.Code, *rpcErr.Message)
 	}
 	if len(parsed.Result) == 0 || string(parsed.Result) == "null" {
 		return nil, fmt.Errorf("%s missing result", method)

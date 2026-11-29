@@ -18,3 +18,6 @@
 ## 2026-11-28
 - Enforce canonical hexadecimal JSON-RPC quantity encoding and add regression tests.
 - Record a manual live KiteAI testnet freshness check and its limitations.
+
+## 2026-11-29
+- Validate JSON-RPC response result/error exclusivity and required error-object fields, with regression coverage.
