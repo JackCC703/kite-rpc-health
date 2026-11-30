@@ -41,8 +41,16 @@ func (c *Client) CompareWithFreshness(ctx context.Context, endpoints []string, m
 			}
 		}()
 	}
+dispatch:
 	for i := range endpoints {
-		jobs <- i
+		select {
+		case <-ctx.Done():
+			for j := i; j < len(endpoints); j++ {
+				report.Results[j].Result = Result{RPCURL: endpoints[j], Error: ctx.Err().Error()}
+			}
+			break dispatch
+		case jobs <- i:
+		}
 	}
 	close(jobs)
 	wg.Wait()

@@ -61,3 +61,7 @@ Regression tests now verify minimal hexadecimal quantity encoding, reject leadin
 ## JSON-RPC response envelope validation (2026-11-29)
 
 The checker rejects responses containing both result and error, including explicit null errors, and requires error objects to contain an integer code and a string message. Local HTTP fixtures cover nine valid-error and malformed-envelope cases. Valid RPC errors retain their original diagnostic code and message.
+
+## Cancellation (2026-11-30)
+
+Local HTTP fixtures verify that an already canceled comparison sends no requests and retains endpoint diagnostics, and that canceling an in-flight HTTP request returns promptly. The CLI propagates interrupt and termination signals through the request context.

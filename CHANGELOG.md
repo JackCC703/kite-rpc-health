@@ -21,3 +21,6 @@
 
 ## 2026-11-29
 - Validate JSON-RPC response result/error exclusivity and required error-object fields, with regression coverage.
+
+## 2026-11-30
+- Propagate process cancellation to RPC requests and stop dispatching canceled comparisons while preserving per-endpoint diagnostics.

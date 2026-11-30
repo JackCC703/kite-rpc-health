@@ -29,3 +29,7 @@ Checks run concurrently with at most eight workers. The highest observed block i
 Use `-max-block-age 2m` to reject endpoints whose latest block timestamp is older than two minutes. The default (0) disables this check and retains the existing output format. When enabled, the checker uses `eth_getBlockByNumber("latest", false)` instead of `eth_blockNumber` so height and timestamp refer to the same observed block.
 
 The JSON output adds `block_timestamp` (Unix seconds) and `block_age_seconds` when available. Stale blocks, future timestamps, missing block data and malformed quantities make the endpoint unhealthy. In comparison mode, unhealthy observations cannot establish the relative height reference. Age is evaluated at response time with one-second resolution, against the local clock. Set a tolerance appropriate for the network and keep the machine clock synchronized. This is not a proof of finality or canonical chain state.
+
+## Cancel a running check
+
+Press Ctrl+C or send SIGTERM to the running binary to cancel outstanding HTTP requests and stop dispatching additional comparison checks. The comparison output retains the original endpoint order, including cancellation diagnostics for endpoints that could not be checked. Completed observations remain available. Cancellation is not a successful health check for affected endpoints.

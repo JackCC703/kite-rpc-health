@@ -6,7 +6,9 @@ import (
 	"flag"
 	"fmt"
 	"os"
+	"os/signal"
 	"strings"
+	"syscall"
 	"time"
 
 	"github.com/JackCC703/kite-rpc-health/internal/checker"
@@ -28,11 +30,13 @@ func main() {
 		fmt.Fprintln(os.Stderr, "max-block-age must be nonnegative")
 		os.Exit(2)
 	}
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
 	client := checker.NewClient(*timeout)
 	var result any
 	var healthy bool
 	if *peers == "" {
-		single := client.CheckWithFreshness(context.Background(), *rpcURL, *minBlock, *maxAge)
+		single := client.CheckWithFreshness(ctx, *rpcURL, *minBlock, *maxAge)
 		result, healthy = single, single.Healthy
 	} else {
 		endpoints := []string{strings.TrimSpace(*rpcURL)}
@@ -50,7 +54,7 @@ func main() {
 			fmt.Fprintln(os.Stderr, "primary RPC endpoint must not be empty")
 			os.Exit(2)
 		}
-		comparison := client.CompareWithFreshness(context.Background(), endpoints, *minBlock, *maxLag, *maxAge)
+		comparison := client.CompareWithFreshness(ctx, endpoints, *minBlock, *maxLag, *maxAge)
 		result, healthy = comparison, comparison.Healthy
 	}
 	if err := json.NewEncoder(os.Stdout).Encode(result); err != nil {

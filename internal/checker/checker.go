@@ -140,6 +140,10 @@ func (c *Client) CheckWithFreshness(ctx context.Context, endpoint string, minBlo
 		r.Error = "RPC URL is empty"
 		return r
 	}
+	if err := ctx.Err(); err != nil {
+		r.Error = err.Error()
+		return r
+	}
 	start := time.Now()
 	chain, err := c.call(ctx, endpoint, "eth_chainId")
 	if err == nil {
