@@ -135,6 +135,12 @@ func (c *Client) CheckWithMinBlock(ctx context.Context, endpoint string, minBloc
 
 // CheckWithFreshness optionally validates the latest block timestamp.
 func (c *Client) CheckWithFreshness(ctx context.Context, endpoint string, minBlock uint64, maxAge time.Duration) Result {
+	return c.CheckWithLimits(ctx, endpoint, minBlock, maxAge, 0)
+}
+
+// CheckWithLimits optionally rejects a successful check whose total elapsed
+// time exceeds maxLatency. Zero disables the latency limit.
+func (c *Client) CheckWithLimits(ctx context.Context, endpoint string, minBlock uint64, maxAge, maxLatency time.Duration) Result {
 	r := Result{RPCURL: endpoint}
 	if endpoint == "" {
 		r.Error = "RPC URL is empty"
@@ -163,11 +169,24 @@ func (c *Client) CheckWithFreshness(ctx context.Context, endpoint string, minBlo
 	if err == nil && minBlock > 0 && r.BlockNumber < minBlock {
 		err = fmt.Errorf("block number %d below minimum %d", r.BlockNumber, minBlock)
 	}
-	r.LatencyMS = time.Since(start).Milliseconds()
+	elapsed := time.Since(start)
+	r.LatencyMS = elapsed.Milliseconds()
+	if err == nil {
+		err = checkLatency(elapsed, maxLatency)
+	}
 	if err != nil {
 		r.Error = err.Error()
 		return r
 	}
 	r.Healthy = true
 	return r
+}
+
+// Keep duration precision when evaluating the limit; the JSON field is rounded
+// down to milliseconds for compatibility with the existing output.
+func checkLatency(elapsed, limit time.Duration) error {
+	if limit > 0 && elapsed > limit {
+		return fmt.Errorf("RPC check latency %s exceeds maximum %s", elapsed.Round(time.Microsecond), limit)
+	}
+	return nil
 }

@@ -28,6 +28,12 @@ func (c *Client) Compare(ctx context.Context, endpoints []string, minBlock, maxL
 }
 
 func (c *Client) CompareWithFreshness(ctx context.Context, endpoints []string, minBlock, maxLag uint64, maxAge time.Duration) Comparison {
+	return c.CompareWithLimits(ctx, endpoints, minBlock, maxLag, maxAge, 0)
+}
+
+// CompareWithLimits excludes endpoints failing the optional latency limit from
+// the observed reference, just as it excludes stale or wrong-chain endpoints.
+func (c *Client) CompareWithLimits(ctx context.Context, endpoints []string, minBlock, maxLag uint64, maxAge, maxLatency time.Duration) Comparison {
 	report := Comparison{MaxLag: maxLag, Results: make([]ComparedResult, len(endpoints))}
 	var wg sync.WaitGroup
 	jobs := make(chan int)
@@ -37,7 +43,7 @@ func (c *Client) CompareWithFreshness(ctx context.Context, endpoints []string, m
 		go func() {
 			defer wg.Done()
 			for i := range jobs {
-				report.Results[i].Result = c.CheckWithFreshness(ctx, endpoints[i], 0, maxAge)
+				report.Results[i].Result = c.CheckWithLimits(ctx, endpoints[i], 0, maxAge, maxLatency)
 			}
 		}()
 	}

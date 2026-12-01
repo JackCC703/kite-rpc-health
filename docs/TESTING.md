@@ -65,3 +65,7 @@ The checker rejects responses containing both result and error, including explic
 ## Cancellation (2026-11-30)
 
 Local HTTP fixtures verify that an already canceled comparison sends no requests and retains endpoint diagnostics, and that canceling an in-flight HTTP request returns promptly. The CLI propagates interrupt and termination signals through the request context.
+
+## Latency threshold (2026-12-01)
+
+Tests cover a disabled threshold, elapsed time below and equal to the limit, a nanosecond over the limit, slow responses retaining diagnostics, RPC error precedence, and exclusion of a slow endpoint from the comparison reference. Delayed local HTTP fixtures exercise the complete checker path.

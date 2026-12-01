@@ -33,3 +33,7 @@ The JSON output adds `block_timestamp` (Unix seconds) and `block_age_seconds` wh
 ## Cancel a running check
 
 Press Ctrl+C or send SIGTERM to the running binary to cancel outstanding HTTP requests and stop dispatching additional comparison checks. The comparison output retains the original endpoint order, including cancellation diagnostics for endpoints that could not be checked. Completed observations remain available. Cancellation is not a successful health check for affected endpoints.
+
+## Total latency health threshold
+
+Use `-max-latency 2s` to mark otherwise successful checks unhealthy when the total elapsed time of their RPC requests exceeds two seconds. Zero disables the threshold, and negative values are invalid. This is distinct from `-timeout`, which limits each HTTP request: the latency threshold evaluates the completed check and does not cancel it early. The result preserves observed chain ID, block height and measured latency. RPC and freshness errors take precedence. In comparison mode, slow endpoints cannot establish the height reference. Duration comparisons use full precision; the JSON latency field remains rounded down to milliseconds.

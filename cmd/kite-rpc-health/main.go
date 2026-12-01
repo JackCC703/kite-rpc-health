@@ -21,6 +21,7 @@ func main() {
 	peers := flag.String("compare", "", "additional comma-separated RPC endpoints")
 	maxLag := flag.Uint64("max-lag", 5, "maximum block lag in comparison mode")
 	maxAge := flag.Duration("max-block-age", 0, "maximum latest block age (0 disables check)")
+	maxLatency := flag.Duration("max-latency", 0, "maximum total RPC check latency (0 disables check)")
 	flag.Parse()
 	if *timeout <= 0 {
 		fmt.Fprintln(os.Stderr, "timeout must be positive")
@@ -30,13 +31,17 @@ func main() {
 		fmt.Fprintln(os.Stderr, "max-block-age must be nonnegative")
 		os.Exit(2)
 	}
+	if *maxLatency < 0 {
+		fmt.Fprintln(os.Stderr, "max-latency must be nonnegative")
+		os.Exit(2)
+	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	client := checker.NewClient(*timeout)
 	var result any
 	var healthy bool
 	if *peers == "" {
-		single := client.CheckWithFreshness(ctx, *rpcURL, *minBlock, *maxAge)
+		single := client.CheckWithLimits(ctx, *rpcURL, *minBlock, *maxAge, *maxLatency)
 		result, healthy = single, single.Healthy
 	} else {
 		endpoints := []string{strings.TrimSpace(*rpcURL)}
@@ -54,7 +59,7 @@ func main() {
 			fmt.Fprintln(os.Stderr, "primary RPC endpoint must not be empty")
 			os.Exit(2)
 		}
-		comparison := client.CompareWithFreshness(ctx, endpoints, *minBlock, *maxLag, *maxAge)
+		comparison := client.CompareWithLimits(ctx, endpoints, *minBlock, *maxLag, *maxAge, *maxLatency)
 		result, healthy = comparison, comparison.Healthy
 	}
 	if err := json.NewEncoder(os.Stdout).Encode(result); err != nil {

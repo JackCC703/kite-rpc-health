@@ -24,3 +24,6 @@
 
 ## 2026-11-30
 - Propagate process cancellation to RPC requests and stop dispatching canceled comparisons while preserving per-endpoint diagnostics.
+
+## 2026-12-01
+- Add optional total RPC check latency threshold for single and comparison modes, retaining diagnostics and excluding slow reference endpoints.

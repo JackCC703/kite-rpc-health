@@ -9,7 +9,7 @@ A small, original Go CLI that checks a KiteAI Testnet JSON-RPC endpoint.
 - Optional `-max-block-age 2m` checks whether the latest block is fresh relative to the local clock.
 - Optional `-compare` and `-max-lag` compare multiple KiteAI endpoints against the highest observed block.
 - Optional `-min-block` rejects nodes below a caller-provided minimum observed block number (useful for detecting lagging endpoints).
-- Measures the time spent fetching both results, including network latency.
+- Measures total RPC check latency; optional `-max-latency 2s` marks slow endpoints unhealthy.
 - Emits one JSON result and exits with status 0 on success or 1 on RPC failure.
 
 This tool makes actual calls to KiteAI RPC. It does **not** perform payments, verify x402 settlement, check mainnet, or prove chain finality.
