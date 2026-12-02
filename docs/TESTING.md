@@ -69,3 +69,7 @@ Local HTTP fixtures verify that an already canceled comparison sends no requests
 ## Latency threshold (2026-12-01)
 
 Tests cover a disabled threshold, elapsed time below and equal to the limit, a nanosecond over the limit, slow responses retaining diagnostics, RPC error precedence, and exclusion of a slow endpoint from the comparison reference. Delayed local HTTP fixtures exercise the complete checker path.
+
+## Overall deadline (2026-12-02)
+
+A local HTTP fixture returns chain identity and stalls the subsequent block request. The shared context deadline cancels the request and retains the observed chain ID.

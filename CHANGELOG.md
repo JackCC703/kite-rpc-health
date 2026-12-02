@@ -27,3 +27,6 @@
 
 ## 2026-12-01
 - Add optional total RPC check latency threshold for single and comparison modes, retaining diagnostics and excluding slow reference endpoints.
+
+## 2026-12-02
+- Add an optional overall check deadline shared by all RPC requests.

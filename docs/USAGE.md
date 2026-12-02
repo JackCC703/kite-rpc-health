@@ -37,3 +37,7 @@ Press Ctrl+C or send SIGTERM to the running binary to cancel outstanding HTTP re
 ## Total latency health threshold
 
 Use `-max-latency 2s` to mark otherwise successful checks unhealthy when the total elapsed time of their RPC requests exceeds two seconds. Zero disables the threshold, and negative values are invalid. This is distinct from `-timeout`, which limits each HTTP request: the latency threshold evaluates the completed check and does not cancel it early. The result preserves observed chain ID, block height and measured latency. RPC and freshness errors take precedence. In comparison mode, slow endpoints cannot establish the height reference. Duration comparisons use full precision; the JSON latency field remains rounded down to milliseconds.
+
+## Overall check deadline
+
+Set `-check-timeout 5s` to bound the entire RPC check, including queued comparison endpoints and sequential requests. Zero disables this budget. Unlike `-max-latency`, this option cancels outstanding requests when the deadline expires. The per-request `-timeout` still applies. Completed diagnostics are retained; JSON output and cleanup may take additional time.

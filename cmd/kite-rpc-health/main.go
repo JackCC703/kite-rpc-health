@@ -22,6 +22,7 @@ func main() {
 	maxLag := flag.Uint64("max-lag", 5, "maximum block lag in comparison mode")
 	maxAge := flag.Duration("max-block-age", 0, "maximum latest block age (0 disables check)")
 	maxLatency := flag.Duration("max-latency", 0, "maximum total RPC check latency (0 disables check)")
+	budget := flag.Duration("check-timeout", 0, "overall check deadline (0 disables deadline)")
 	flag.Parse()
 	if *timeout <= 0 {
 		fmt.Fprintln(os.Stderr, "timeout must be positive")
@@ -35,8 +36,17 @@ func main() {
 		fmt.Fprintln(os.Stderr, "max-latency must be nonnegative")
 		os.Exit(2)
 	}
+	if *budget < 0 {
+		fmt.Fprintln(os.Stderr, "check-timeout must be nonnegative")
+		os.Exit(2)
+	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
+	if *budget > 0 {
+		var cancel context.CancelFunc
+		ctx, cancel = context.WithTimeout(ctx, *budget)
+		defer cancel()
+	}
 	client := checker.NewClient(*timeout)
 	var result any
 	var healthy bool
