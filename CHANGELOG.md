@@ -30,3 +30,6 @@
 
 ## 2026-12-02
 - Add an optional overall check deadline shared by all RPC requests.
+
+## 2026-12-03
+- Cover shared comparison deadlines across active and queued endpoints, preserving successful reference and per-endpoint diagnostics.
