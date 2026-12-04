@@ -67,3 +67,5 @@ The application performs actual Ethereum-compatible JSON-RPC requests to the [Ki
 - No API authentication options; intended for public RPC or local testing.
 
 Licensed under MIT; see `LICENSE`.
+
+RPC endpoints must respond directly: HTTP redirects are reported as unhealthy. Configure the final RPC URL instead.

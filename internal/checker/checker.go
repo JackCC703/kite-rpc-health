@@ -27,7 +27,9 @@ type Result struct {
 
 type Client struct{ http *http.Client }
 
-func NewClient(timeout time.Duration) *Client { return &Client{http: &http.Client{Timeout: timeout}} }
+func NewClient(timeout time.Duration) *Client {
+	return &Client{http: &http.Client{Timeout: timeout, CheckRedirect: func(_ *http.Request, _ []*http.Request) error { return http.ErrUseLastResponse }}}
+}
 
 type rpcResponse struct {
 	JSONRPC string          `json:"jsonrpc"`

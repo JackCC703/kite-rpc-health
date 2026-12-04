@@ -33,3 +33,6 @@
 
 ## 2026-12-03
 - Cover shared comparison deadlines across active and queued endpoints, preserving successful reference and per-endpoint diagnostics.
+
+## 2026-12-04
+- Reject RPC HTTP redirects rather than silently probing a different endpoint; cover 301, 302, 303, 307 and 308.
