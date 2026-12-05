@@ -36,3 +36,6 @@
 
 ## 2026-12-04
 - Reject RPC HTTP redirects rather than silently probing a different endpoint; cover 301, 302, 303, 307 and 308.
+
+## 2026-12-06
+- Add regression coverage for RPC response bodies below, at, and above the 1 MiB limit.
