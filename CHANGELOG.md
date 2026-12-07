@@ -39,3 +39,6 @@
 
 ## 2026-12-06
 - Add regression coverage for RPC response bodies below, at, and above the 1 MiB limit.
+
+## 2026-12-07
+- Reject ambiguous duplicate JSON-RPC envelope fields.

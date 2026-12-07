@@ -61,6 +61,30 @@ func (c *Client) request(ctx context.Context, endpoint, method string, params []
 	if len(body) > 1<<20 {
 		return nil, fmt.Errorf("%s response too large", method)
 	}
+	// Reject ambiguous duplicate envelope fields before decoding the response.
+	decoder := json.NewDecoder(bytes.NewReader(body))
+	if token, err := decoder.Token(); err == nil && token == json.Delim('{') {
+		seen := make(map[string]bool)
+		for decoder.More() {
+			key, err := decoder.Token()
+			if err != nil {
+				break
+			}
+			name, ok := key.(string)
+			if !ok {
+				break
+			}
+			name = strings.ToLower(name)
+			if seen[name] {
+				return nil, fmt.Errorf("%s duplicate JSON-RPC field %s", method, name)
+			}
+			seen[name] = true
+			var value json.RawMessage
+			if err := decoder.Decode(&value); err != nil {
+				break
+			}
+		}
+	}
 	var parsed rpcResponse
 	if err := json.Unmarshal(body, &parsed); err != nil {
 		return nil, fmt.Errorf("%s invalid JSON: %w", method, err)
