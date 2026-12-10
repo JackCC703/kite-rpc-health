@@ -24,3 +24,19 @@ func TestRejectDuplicateRPCFields(t *testing.T) {
 		}
 	}
 }
+
+func TestRejectDuplicateRPCErrorFields(t *testing.T) {
+	for _, object := range []string{
+		`{"code":-1,"code":-2,"message":"failure"}`,
+		`{"code":-1,"message":"first","Message":"second"}`,
+	} {
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			fmt.Fprint(w, `{"jsonrpc":"2.0","id":1,"error":`+object+`}`)
+		}))
+		_, err := NewClient(time.Second).call(context.Background(), srv.URL, "eth_chainId")
+		srv.Close()
+		if err == nil || !strings.Contains(err.Error(), "duplicate") {
+			t.Errorf("expected duplicate field error, got %v", err)
+		}
+	}
+}

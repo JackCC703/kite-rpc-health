@@ -61,29 +61,8 @@ func (c *Client) request(ctx context.Context, endpoint, method string, params []
 	if len(body) > 1<<20 {
 		return nil, fmt.Errorf("%s response too large", method)
 	}
-	// Reject ambiguous duplicate envelope fields before decoding the response.
-	decoder := json.NewDecoder(bytes.NewReader(body))
-	if token, err := decoder.Token(); err == nil && token == json.Delim('{') {
-		seen := make(map[string]bool)
-		for decoder.More() {
-			key, err := decoder.Token()
-			if err != nil {
-				break
-			}
-			name, ok := key.(string)
-			if !ok {
-				break
-			}
-			name = strings.ToLower(name)
-			if seen[name] {
-				return nil, fmt.Errorf("%s duplicate JSON-RPC field %s", method, name)
-			}
-			seen[name] = true
-			var value json.RawMessage
-			if err := decoder.Decode(&value); err != nil {
-				break
-			}
-		}
+	if err := rejectDuplicateFields(body); err != nil {
+		return nil, fmt.Errorf("%s: %w", method, err)
 	}
 	var parsed rpcResponse
 	if err := json.Unmarshal(body, &parsed); err != nil {
@@ -99,6 +78,9 @@ func (c *Client) request(ctx context.Context, endpoint, method string, params []
 	if len(parsed.Error) != 0 {
 		if len(parsed.Result) != 0 {
 			return nil, fmt.Errorf("%s invalid JSON-RPC response: both result and error", method)
+		}
+		if err := rejectDuplicateFields(parsed.Error); err != nil {
+			return nil, fmt.Errorf("%s error object: %w", method, err)
 		}
 		var rpcErr struct {
 			Code    *int    `json:"code"`
@@ -213,6 +195,33 @@ func (c *Client) CheckWithLimits(ctx context.Context, endpoint string, minBlock 
 func checkLatency(elapsed, limit time.Duration) error {
 	if limit > 0 && elapsed > limit {
 		return fmt.Errorf("RPC check latency %s exceeds maximum %s", elapsed.Round(time.Microsecond), limit)
+	}
+	return nil
+}
+
+func rejectDuplicateFields(body []byte) error {
+	decoder := json.NewDecoder(bytes.NewReader(body))
+	if token, err := decoder.Token(); err == nil && token == json.Delim('{') {
+		seen := make(map[string]bool)
+		for decoder.More() {
+			key, err := decoder.Token()
+			if err != nil {
+				break
+			}
+			name, ok := key.(string)
+			if !ok {
+				break
+			}
+			name = strings.ToLower(name)
+			if seen[name] {
+				return fmt.Errorf("duplicate JSON-RPC field %s", name)
+			}
+			seen[name] = true
+			var value json.RawMessage
+			if err := decoder.Decode(&value); err != nil {
+				break
+			}
+		}
 	}
 	return nil
 }

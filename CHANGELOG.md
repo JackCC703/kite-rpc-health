@@ -42,3 +42,6 @@
 
 ## 2026-12-07
 - Reject ambiguous duplicate JSON-RPC envelope fields.
+
+## 2026-12-10
+- Reject duplicate fields in JSON-RPC error objects.
