@@ -15,6 +15,9 @@ func (c *Client) checkLatestBlock(ctx context.Context, endpoint string, r *Resul
 	if err != nil {
 		return err
 	}
+	if err := rejectDuplicateFields(raw); err != nil {
+		return fmt.Errorf("%s invalid block: %w", method, err)
+	}
 	var block struct {
 		Number    json.RawMessage `json:"number"`
 		Timestamp json.RawMessage `json:"timestamp"`

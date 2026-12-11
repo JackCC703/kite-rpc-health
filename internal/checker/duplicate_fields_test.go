@@ -40,3 +40,20 @@ func TestRejectDuplicateRPCErrorFields(t *testing.T) {
 		}
 	}
 }
+
+func TestRejectDuplicateLatestBlockFields(t *testing.T) {
+	for _, block := range []string{
+		fmt.Sprintf(`{"number":"0x1","number":"0x2","timestamp":"0x%x"}`, time.Now().Unix()),
+		fmt.Sprintf(`{"number":"0x2","timestamp":"0x0","Timestamp":"0x%x"}`, time.Now().Unix()),
+	} {
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			fmt.Fprint(w, `{"jsonrpc":"2.0","id":1,"result":`+block+`}`)
+		}))
+		var result Result
+		err := NewClient(time.Second).checkLatestBlock(context.Background(), srv.URL, &result, time.Minute)
+		srv.Close()
+		if err == nil || !strings.Contains(err.Error(), "duplicate") {
+			t.Errorf("expected duplicate block field error, got %v", err)
+		}
+	}
+}

@@ -45,3 +45,6 @@
 
 ## 2026-12-10
 - Reject duplicate fields in JSON-RPC error objects.
+
+## 2026-12-11
+- Reject duplicate latest-block fields before evaluating height and freshness.
