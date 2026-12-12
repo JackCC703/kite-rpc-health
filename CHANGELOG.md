@@ -48,3 +48,6 @@
 
 ## 2026-12-11
 - Reject duplicate latest-block fields before evaluating height and freshness.
+
+## 2026-12-12
+- Reject incorrectly cased JSON-RPC envelope member names rather than accepting Go's case-insensitive struct matching.

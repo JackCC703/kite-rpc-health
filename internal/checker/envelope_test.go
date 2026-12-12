@@ -34,3 +34,18 @@ func TestInvalidResponseEnvelopes(t *testing.T) {
 		})
 	}
 }
+
+func TestRejectCaseVariantEnvelopeFields(t *testing.T) {
+	for _, body := range []string{
+		`{"JSONRPC":"2.0","id":1,"result":"0x940"}`,
+		`{"jsonrpc":"2.0","ID":1,"result":"0x940"}`,
+		`{"jsonrpc":"2.0","id":1,"Result":"0x940"}`,
+	} {
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { fmt.Fprint(w, body) }))
+		_, err := NewClient(time.Second).request(context.Background(), srv.URL, "eth_chainId", nil)
+		srv.Close()
+		if err == nil {
+			t.Errorf("accepted invalid envelope %s", body)
+		}
+	}
+}

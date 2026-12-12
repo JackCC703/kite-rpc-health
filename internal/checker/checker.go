@@ -64,6 +64,18 @@ func (c *Client) request(ctx context.Context, endpoint, method string, params []
 	if err := rejectDuplicateFields(body); err != nil {
 		return nil, fmt.Errorf("%s: %w", method, err)
 	}
+	var fields map[string]json.RawMessage
+	if err := json.Unmarshal(body, &fields); err != nil {
+		return nil, fmt.Errorf("%s invalid JSON: %w", method, err)
+	}
+	for name := range fields {
+		switch strings.ToLower(name) {
+		case "jsonrpc", "id", "result", "error":
+			if name != strings.ToLower(name) {
+				return nil, fmt.Errorf("%s invalid JSON-RPC field casing: %s", method, name)
+			}
+		}
+	}
 	var parsed rpcResponse
 	if err := json.Unmarshal(body, &parsed); err != nil {
 		return nil, fmt.Errorf("%s invalid JSON: %w", method, err)
